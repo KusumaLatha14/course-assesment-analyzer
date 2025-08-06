@@ -1,0 +1,27 @@
+/* Custom styles for Student Course Assessment Analysis Tool */
+
+.file-upload-container {
+    transition: all 0.3s ease;
+}
+
+.file-upload-container.drag-over {
+    border-color: #4f46e5;
+    background-color: #eef2ff;
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+    }
+    to { 
+        opacity: 1; 
+    }
+}
+
+.progress-bar {
+    transition: width 0.3s ease;
+}
