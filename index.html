@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Course Assessment Analysis Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50 font-sans">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-indigo-600 text-white shadow-md">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <h1 class="text-2xl font-bold">Student Assessment Analyzer</h1>
+                <nav>
+                    <ul class="flex space-x-6">
+                        <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                        <li><a href="#" class="nav-link" data-page="upload">Upload</a></li>
+                        <li><a href="#" class="nav-link" data-page="results">Results</a></li>
+                        <li><a href="#" class="nav-link" data-page="charts">Charts</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow container mx-auto px-4 py-8">
+            <!-- Home Page -->
+            <div id="home-page" class="page-content">
+                <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-3xl font-bold text-indigo-700 mb-6">Welcome to Student Assessment Analyzer</h2>
+                    <div class="prose max-w-none">
+                        <p class="text-gray-700 mb-4">
+                            This tool helps academic institutions analyze and visualize student performance based on two midterm exams.
+                            Upload your exam data and get detailed insights to make data-driven decisions about student progress.
+                        </p>
+                        
+                        <h3 class="text-xl font-semibold text-indigo-600 mt-6 mb-3">How It Works</h3>
+                        <ol class="list-decimal pl-6 space-y-2 mb-6">
+                            <li>Upload Excel files for Mid 1 and Mid 2 exams</li>
+                            <li>System calculates final marks using 70% from better mid and 30% from the other</li>
+                            <li>View detailed analysis including question averages and performance ratings</li>
+                            <li>Explore visual charts showing subject-wise and question-wise performance</li>
+                        </ol>
+                        
+                        <h3 class="text-xl font-semibold text-indigo-600 mt-6 mb-3">File Requirements</h3>
+                        <ul class="list-disc pl-6 space-y-2 mb-6">
+                            <li>Excel files (.xlsx format)</li>
+                            <li>Each file should contain student names and marks for up to 6 questions</li>
+                            <li>Each question is worth maximum 12 marks</li>
+                            <li>First row should contain headers (Student Name, Q1, Q2, etc.)</li>
+                        </ul>
+                        
+                        <div class="mt-8">
+                            <button id="get-started-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-300">
+                                Get Started
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Page -->
+            <div id="upload-page" class="page-content hidden">
+                <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-3xl font-bold text-indigo-700 mb-6">Upload Exam Data</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Mid 1 Upload -->
+                        <div id="mid1-container" class="file-upload-container border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                            <div class="flex flex-col items-center justify-center h-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-indigo-500 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                </svg>
+                                <h3 class="text-xl font-semibold mb-2">Midterm 1 Exam</h3>
+                                <p class="text-gray-500 mb-4">Upload Excel file for Midterm 1</p>
+                                <input type="file" id="mid1-file" class="hidden" accept=".xlsx" />
+                                <button id="mid1-btn" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium py-2 px-4 rounded-md transition duration-300">
+                                    Select File
+                                </button>
+                                <p id="mid1-filename" class="mt-3 text-sm text-gray-600 hidden"></p>
+                                <div id="mid1-progress" class="w-full bg-gray-200 rounded-full h-2.5 mt-3 hidden">
+                                    <div class="progress-bar bg-indigo-600 h-2.5 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Mid 2 Upload -->
+                        <div id="mid2-container" class="file-upload-container border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                            <div class="flex flex-col items-center justify-center h-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-indigo-500 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                </svg>
+                                <h3 class="text-xl font-semibold mb-2">Midterm 2 Exam</h3>
+                                <p class="text-gray-500 mb-4">Upload Excel file for Midterm 2</p>
+                                <input type="file" id="mid2-file" class="hidden" accept=".xlsx" />
+                                <button id="mid2-btn" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-medium py-2 px-4 rounded-md transition duration-300">
+                                    Select File
+                                </button>
+                                <p id="mid2-filename" class="mt-3 text-sm text-gray-600 hidden"></p>
+                                <div id="mid2-progress" class="w-full bg-gray-200 rounded-full h-2.5 mt-3 hidden">
+                                    <div class="progress-bar bg-indigo-600 h-2.5 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 text-center">
+                        <button id="analyze-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Analyze Data
+                        </button>
+                    </div>
+                    
+                    <div id="upload-status" class="mt-6 hidden">
+                        <div class="bg-blue-50 border-l-4 border-blue-500 p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2h-1V9z" clip-rule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <p id="status-message" class="text-sm text-blue-700"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Page -->
+            <div id="results-page" class="page-content hidden">
+                <div class="max-w-6xl mx-auto bg-white rounded-lg shadow-md p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold text-indigo-700">Analysis Results</h2>
+                        <button id="download-report" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md transition duration-300 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download Report
+                        </button>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Class Summary</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-indigo-50 p-4 rounded-lg">
+                                <p class="text-sm text-indigo-600 font-medium">Total Students</p>
+                                <p id="total-students" class="text-2xl font-bold text-indigo-800">0</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <p class="text-sm text-blue-600 font-medium">Class Average</p>
+                                <p id="class-average" class="text-2xl font-bold text-blue-800">0.00</p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <p class="text-sm text-green-600 font-medium">Top Performer</p>
+                                <p id="top-performer" class="text-2xl font-bold text-green-800">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Question Analysis</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Question</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Average Score</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Max Score</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="question-analysis-body" class="bg-white divide-y divide-gray-200">
+                                    <!-- Will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Student Performance</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mid 1</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mid 2</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Final Score</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-performance-body" class="bg-white divide-y divide-gray-200">
+                                    <!-- Will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Page -->
+            <div id="charts-page" class="page-content hidden">
+                <div class="max-w-6xl mx-auto bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-3xl font-bold text-indigo-700 mb-8">Visual Analysis</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">Question-wise Average Scores</h3>
+                            <canvas id="question-bar-chart" height="300"></canvas>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="text-xl font-semibold text-gray-800 mb-4">Performance Distribution</h3>
+                            <canvas id="performance-pie-chart" height="300"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Midterm Comparison</h3>
+                        <canvas id="mid-comparison-chart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-6">
+            <div class="container mx-auto px-4 text-center">
+                <p>&copy; 2023 Student Course Assessment Analysis Tool. All rights reserved.</p>
+                <p class="mt-2 text-gray-400 text-sm">Designed for academic institutions to make data-driven decisions.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
